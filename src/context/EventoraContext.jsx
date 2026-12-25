@@ -261,7 +261,18 @@ export function EventoraProvider({ children }) {
   };
 
   // AUTH ACTIONS
-  const signUp = ({ name, email, password, roleId, city, memberId }) => {
+  const signUp = ({
+    name,
+    email,
+    password,
+    roleId,
+    city,
+    memberId,
+    purposeId,
+    idProof,
+    idProofType,
+    phoneNumber,
+  }) => {
     const cleanEmail = email.trim().toLowerCase();
     const cleanName = name.trim();
     if (!cleanName || !cleanEmail || !password) {
@@ -275,6 +286,15 @@ export function EventoraProvider({ children }) {
     }
 
     const roleMeta = ROLES.find((r) => r.id === roleId) || ROLES[0];
+
+    // Organisers adding events MUST have ID proof + mobile number on file
+    const isOrganiser = purposeId === 'college' || purposeId === 'vendor';
+    const cleanIdProof = (idProof || '').trim();
+    const cleanPhone = (phoneNumber || '').trim();
+    if (isOrganiser && (!cleanIdProof || cleanPhone.replace(/\D/g, '').length < 10)) {
+      return { ok: false, error: 'ID proof number and a valid 10-digit mobile number are compulsory for organisers.' };
+    }
+
     const newAccount = {
       id: `usr-${Date.now()}`,
       role: roleMeta.id,
@@ -283,6 +303,11 @@ export function EventoraProvider({ children }) {
       name: cleanName,
       email: cleanEmail,
       city: (city || '').trim() || 'India',
+      purposeId: purposeId || 'student',
+      idProof: isOrganiser ? cleanIdProof : '',
+      idProofType: isOrganiser ? idProofType || 'student_id' : '',
+      phoneNumber: isOrganiser ? cleanPhone : '',
+      verified: isOrganiser ? 'pending' : true,
       passwordHash: encodeDemoPassword(password),
       createdAt: new Date().toISOString().slice(0, 10),
     };

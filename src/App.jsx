@@ -18,6 +18,7 @@ import PricingPage from './pages/PricingPage';
 import DashboardPage from './pages/DashboardPage';
 import AboutPage from './pages/AboutPage';
 import ContactPage from './pages/ContactPage';
+import HelpPage from './pages/HelpPage';
 
 function AppShell() {
   const { activePage } = useEventora();
@@ -44,6 +45,8 @@ function AppShell() {
         return <AboutPage />;
       case 'contact':
         return <ContactPage />;
+      case 'help':
+        return <HelpPage />;
       case 'home':
       default:
         return <HomePage />;
@@ -51,10 +54,12 @@ function AppShell() {
   };
 
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'row' }}>
       <Navbar />
-      <main style={{ flex: 1 }}>{renderPage()}</main>
-      <Footer />
+      <div className="app-main">
+        <main style={{ flex: 1 }}>{renderPage()}</main>
+        <Footer />
+      </div>
 
       {/* Global Interactive Modals & Notifications */}
       <EventDetailModal />

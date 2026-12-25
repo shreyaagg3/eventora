@@ -62,7 +62,7 @@ export default function Footer() {
 
         <div className="footer-bottom">
           <span>© 2026 Eventora • Protected Registrations &amp; Role Auth</span>
-          <span>Ready for Supabase RLS + Vercel Hosting</span>
+          <span>Need help? Visit our <button style={{ background: 'none', border: 'none', color: '#c9a863', cursor: 'pointer', textDecoration: 'underline', padding: 0 }} onClick={() => navigate('help')}>Help Center</button></span>
         </div>
       </div>
     </footer>

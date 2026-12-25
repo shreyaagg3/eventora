@@ -1,16 +1,19 @@
 import React, { useState, useEffect } from 'react';
-import { Menu, X, LayoutDashboard, LogIn, LogOut, Shield } from 'lucide-react';
+import { Menu, X, LayoutDashboard, LogIn, LogOut, Shield, Home, Search, GraduationCap, Building2, HeartHandshake, Store, Network, Tag, HelpCircle, Info, Phone, ChevronRight } from 'lucide-react';
 import { useEventora } from '../context/EventoraContext';
 
 const NAV_ITEMS = [
-  { id: 'home', label: 'Home' },
-  { id: 'explore', label: 'Explore Events' },
-  { id: 'students', label: 'Students' },
-  { id: 'colleges', label: 'Colleges' },
-  { id: 'family', label: 'Families' },
-  { id: 'vendors', label: 'Vendors' },
-  { id: 'connect', label: 'Connect' },
-  { id: 'pricing', label: 'Pricing' },
+  { id: 'home', label: 'Home', icon: Home },
+  { id: 'explore', label: 'Explore Events', icon: Search },
+  { id: 'students', label: 'Students', icon: GraduationCap },
+  { id: 'colleges', label: 'Colleges', icon: Building2 },
+  { id: 'family', label: 'Families', icon: HeartHandshake },
+  { id: 'vendors', label: 'Vendors', icon: Store },
+  { id: 'connect', label: 'Connect', icon: Network },
+  { id: 'pricing', label: 'Pricing', icon: Tag },
+  { id: 'help', label: 'Help', icon: HelpCircle },
+  { id: 'about', label: 'About', icon: Info },
+  { id: 'contact', label: 'Contact', icon: Phone },
 ];
 
 export default function Navbar() {
@@ -27,7 +30,6 @@ export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrollPct, setScrollPct] = useState(0);
 
-  // Subtle gold scroll progress bar across the bottom of the sticky header
   useEffect(() => {
     const onScroll = () => {
       const doc = document.documentElement;
@@ -39,7 +41,6 @@ export default function Navbar() {
     return () => window.removeEventListener('scroll', onScroll);
   }, [activePage]);
 
-  // On Home page, highlight updates smoothly next-to-next as you scroll down!
   const highlightedId = activePage === 'home' ? activeHomeSection : activePage;
 
   const initials = authUser?.name
@@ -57,9 +58,24 @@ export default function Navbar() {
   };
 
   return (
-    <header className="navbar">
-      <div className="container nav-inner">
-        <div className="brand" onClick={() => navigate('home')} role="button" tabIndex={0}>
+    <>
+      {/* Mobile toggle */}
+      <button
+        className="sidebar-mobile-toggle"
+        onClick={() => setMobileOpen((prev) => !prev)}
+        aria-label="Toggle menu"
+      >
+        {mobileOpen ? <X size={20} /> : <Menu size={20} />}
+      </button>
+
+      {/* Mobile overlay */}
+      {mobileOpen && (
+        <div className="sidebar-overlay" onClick={() => setMobileOpen(false)} />
+      )}
+
+      {/* Sidebar */}
+      <aside className={`sidebar ${mobileOpen ? 'open' : ''}`}>
+        <div className="sidebar-brand" onClick={() => handleNav('home')} role="button" tabIndex={0}>
           <div className="brand-mark">E</div>
           <div className="brand-text">
             <span className="brand-name">EVENTORA</span>
@@ -67,24 +83,38 @@ export default function Navbar() {
           </div>
         </div>
 
-        <nav className="nav-links" aria-label="Primary navigation">
-          {NAV_ITEMS.map((item) => (
-            <button
-              key={item.id}
-              className={`nav-link ${highlightedId === item.id ? 'active' : ''}`}
-              onClick={() => handleNav(item.id)}
-            >
-              {item.label}
-            </button>
-          ))}
+        <nav className="sidebar-nav" aria-label="Primary navigation">
+          {NAV_ITEMS.map((item) => {
+            const Icon = item.icon;
+            const active = highlightedId === item.id;
+            return (
+              <button
+                key={item.id}
+                className={`sidebar-link ${active ? 'active' : ''}`}
+                onClick={() => handleNav(item.id)}
+              >
+                <Icon size={18} />
+                <span>{item.label}</span>
+                {active && <ChevronRight size={14} className="sidebar-active-indicator" />}
+              </button>
+            );
+          })}
         </nav>
 
-        <div className="nav-actions">
+        {/* Scroll progress */}
+        <div className="sidebar-progress">
+          <div className="sidebar-progress-bar" style={{ height: `${scrollPct}%` }} />
+        </div>
+
+        <div className="sidebar-footer">
           {authUser ? (
             <>
               <button
-                className="user-chip"
-                onClick={() => navigate('dashboard')}
+                className="sidebar-user-chip"
+                onClick={() => {
+                  navigate('dashboard');
+                  setMobileOpen(false);
+                }}
                 title={`Signed in as ${authUser.name} (${authUser.memberId})`}
               >
                 <span className="user-avatar">
@@ -93,8 +123,11 @@ export default function Navbar() {
                 <span>{isOwner ? 'Owner' : authUser.name.split(' ')[0]}</span>
               </button>
               <button
-                className="btn btn-ghost btn-sm"
-                onClick={logout}
+                className="btn btn-ghost btn-sm sidebar-logout"
+                onClick={() => {
+                  logout();
+                  setMobileOpen(false);
+                }}
                 title="Sign out"
                 aria-label="Sign out"
               >
@@ -102,69 +135,27 @@ export default function Navbar() {
               </button>
             </>
           ) : (
-            <button className="btn btn-secondary btn-sm" onClick={() => openAuthModal('login')}>
+            <button
+              className="btn btn-secondary btn-sm sidebar-signin"
+              onClick={() => {
+                openAuthModal('login');
+                setMobileOpen(false);
+              }}
+            >
               <LogIn size={14} />
               <span>Sign In</span>
             </button>
           )}
 
           <button
-            className={`btn btn-sm ${activePage === 'dashboard' ? 'btn-gold' : 'btn-primary'}`}
+            className={`btn btn-sm ${activePage === 'dashboard' ? 'btn-gold' : 'btn-primary'} sidebar-dashboard`}
             onClick={() => (authUser ? navigate('dashboard') : openAuthModal('login'))}
           >
             <LayoutDashboard size={14} />
             <span>Dashboard</span>
           </button>
-
-          <button
-            className="mobile-toggle"
-            onClick={() => setMobileOpen((prev) => !prev)}
-            aria-label="Toggle menu"
-          >
-            {mobileOpen ? <X size={19} /> : <Menu size={19} />}
-          </button>
         </div>
-      </div>
-
-      {/* Scroll progress indicator */}
-      <div className="scroll-progress-track">
-        <div className="scroll-progress-bar" style={{ width: `${scrollPct}%` }} />
-      </div>
-
-      {mobileOpen && (
-        <div className="mobile-menu open">
-          {NAV_ITEMS.map((item) => (
-            <button
-              key={item.id}
-              className={`nav-link ${highlightedId === item.id ? 'active' : ''}`}
-              style={{ textAlign: 'left', padding: '9px 14px' }}
-              onClick={() => handleNav(item.id)}
-            >
-              {item.label}
-            </button>
-          ))}
-          <button
-            className="nav-link"
-            style={{ textAlign: 'left', padding: '9px 14px' }}
-            onClick={() => {
-              navigate('about');
-              setMobileOpen(false);
-            }}
-          >
-            About Us
-          </button>
-          <button
-            className="nav-link"
-            style={{ textAlign: 'left', padding: '9px 14px' }}
-            onClick={() => {
-              navigate('contact');
-              setMobileOpen(false);
-            }}
-          >
-            Contact Us
-          </button>
-        </div>
-      )}
-    </header>
+      </aside>
+    </>
   );
 }

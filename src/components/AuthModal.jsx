@@ -1,7 +1,28 @@
 import React, { useState, useEffect } from 'react';
-import { X, Lock, UserPlus, LogIn, ShieldCheck, ArrowRight } from 'lucide-react';
+import {
+  X,
+  Lock,
+  UserPlus,
+  LogIn,
+  ShieldCheck,
+  ArrowRight,
+  MapPin,
+  IdCard,
+  Phone,
+  GraduationCap,
+  Building2,
+  HeartHandshake,
+  Store,
+} from 'lucide-react';
 import { useEventora } from '../context/EventoraContext';
 import { ROLES, OWNER_ACCOUNT } from '../data/seedData';
+
+const PURPOSE_OPTIONS = [
+  { id: 'student', label: 'Student', icon: GraduationCap, description: 'Looking for events to attend' },
+  { id: 'college', label: 'College / Organiser', icon: Building2, description: 'Hosting or managing events' },
+  { id: 'family', label: 'Family', icon: HeartHandshake, description: 'Planning family celebrations' },
+  { id: 'vendor', label: 'Vendor / Company', icon: Store, description: 'Listing products or sponsoring' },
+];
 
 export default function AuthModal() {
   const {
@@ -27,6 +48,10 @@ export default function AuthModal() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [roleId, setRoleId] = useState('student');
+  const [purposeId, setPurposeId] = useState('student');
+  const [idProof, setIdProof] = useState('');
+  const [idProofType, setIdProofType] = useState('student_id');
+  const [phoneNumber, setPhoneNumber] = useState('');
   const [memberId, setMemberId] = useState('');
   const [city, setCity] = useState('');
 
@@ -105,7 +130,28 @@ export default function AuthModal() {
       setError('Password must be at least 4 characters long.');
       return;
     }
-    const res = signUp({ name, email, password, roleId, city, memberId });
+    if (purposeId === 'college' || purposeId === 'vendor') {
+      if (!idProof.trim()) {
+        setError('ID proof number is compulsory to organise events.');
+        return;
+      }
+      if (!phoneNumber.trim() || phoneNumber.replace(/\D/g, '').length < 10) {
+        setError('A valid 10-digit mobile number is compulsory to organise events.');
+        return;
+      }
+    }
+    const res = signUp({
+      name,
+      email,
+      password,
+      roleId,
+      city,
+      memberId,
+      purposeId,
+      idProof: (purposeId === 'college' || purposeId === 'vendor') ? idProof : '',
+      idProofType: (purposeId === 'college' || purposeId === 'vendor') ? idProofType : '',
+      phoneNumber: (purposeId === 'college' || purposeId === 'vendor') ? phoneNumber : '',
+    });
     if (!res.ok) setError(res.error);
     else navigate('dashboard');
   };
@@ -231,6 +277,78 @@ export default function AuthModal() {
 
           {tab === 'signup' && (
             <form onSubmit={handleSignUp} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              {/* Purpose of use */}
+              <div className="field">
+                <label>What is your purpose on Eventora? *</label>
+                <div className="purpose-grid">
+                  {PURPOSE_OPTIONS.map((opt) => {
+                    const Icon = opt.icon;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        className={`purpose-option ${purposeId === opt.id ? 'active' : ''}`}
+                        onClick={() => setPurposeId(opt.id)}
+                      >
+                        <Icon size={18} />
+                        <span>{opt.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* ID proof + mobile number compulsory for organisers/adding events */}
+              {(purposeId === 'college' || purposeId === 'vendor') && (
+                <div className="id-proof-box">
+                  <div className="id-proof-head">
+                    <ShieldCheck size={15} />
+                    <strong>Identity verification required</strong>
+                  </div>
+                  <p className="text-xs text-muted">
+                    To host events or add functions, ID proof and a mobile number are compulsory.
+                  </p>
+                  <div className="form-grid">
+                    <div className="field">
+                      <label>ID Proof Type *</label>
+                      <select
+                        className="select"
+                        value={idProofType}
+                        onChange={(e) => setIdProofType(e.target.value)}
+                      >
+                        <option value="student_id">Student ID Card</option>
+                        <option value="aadhaar">Aadhaar Card</option>
+                        <option value="pan">PAN Card</option>
+                        <option value="driving">Driving Licence</option>
+                        <option value="passport">Passport</option>
+                        <option value="other">Other</option>
+                      </select>
+                    </div>
+                    <div className="field">
+                      <label>ID Proof Number *</label>
+                      <input
+                        className="input"
+                        required
+                        value={idProof}
+                        onChange={(e) => setIdProof(e.target.value)}
+                        placeholder="Enter ID number"
+                      />
+                    </div>
+                    <div className="field">
+                      <label>Mobile Number *</label>
+                      <input
+                        className="input"
+                        type="tel"
+                        required
+                        value={phoneNumber}
+                        onChange={(e) => setPhoneNumber(e.target.value)}
+                        placeholder="10-digit mobile number"
+                      />
+                    </div>
+                  </div>
+                </div>
+              )}
+
               <div className="form-grid">
                 <div className="field">
                   <label>Full Name *</label>

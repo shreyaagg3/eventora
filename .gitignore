@@ -6,3 +6,5 @@ dev.err.log
 .env.local
 .DS_Store
 *.log
+
+.vercel

@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { useEventora } from '../context/EventoraContext';
 import EventCard from '../components/EventCard';
+import EarthScene from '../components/EarthScene';
 
 const SECTION_ORDER = [
   'home',
@@ -43,7 +44,7 @@ export default function HomePage() {
 
   const [showWelcome, setShowWelcome] = useState(true);
   useEffect(() => {
-    const timer = setTimeout(() => setShowWelcome(false), 2800);
+    const timer = setTimeout(() => setShowWelcome(false), 2400);
     return () => clearTimeout(timer);
   }, []);
 
@@ -93,6 +94,11 @@ export default function HomePage() {
             animation: 'fadeIn 0.4s ease',
           }}
         >
+          <div
+            style={{ marginTop: 10, animation: 'float 3.2s ease-in-out infinite' }}
+          >
+            <EarthScene />
+          </div>
           <div style={{ fontSize: '4rem', fontWeight: 700, fontFamily: 'var(--font-display)', letterSpacing: '0.08em', transform: 'perspective(600px) rotateX(10deg)', textShadow: '0 20px 40px rgba(0,0,0,0.4)' }}>
             Welcome to Eventora
           </div>
@@ -104,7 +110,7 @@ export default function HomePage() {
       {/* 1. HOME HERO (AI 3D Editorial World + Rich Jewel Palette) */}
       <section id="section-home" className="hero hero-vibrant">
         <div className="container hero-grid">
-          <div>
+          <div className="hero-enter">
             <span className="eyebrow" style={{ color: 'var(--emerald)' }}>
               <Sparkles size={12} /> India’s Premier Event Management Hub
             </span>
@@ -150,7 +156,7 @@ export default function HomePage() {
           </div>
 
           <div
-            className="hero-image-frame"
+            className="hero-image-frame hero-enter delay-1"
             style={{
               background: 'linear-gradient(145deg, #fbf7ef, #eef3f1)',
               borderColor: 'var(--gold-border)',
