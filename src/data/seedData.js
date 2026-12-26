@@ -73,6 +73,9 @@ export const OWNER_ACCOUNT = {
   city: 'India',
   // Demo passcode encoded with btoa (NOT for production secrets — use Supabase Auth live!)
   passcodeHash: 'ZXZlbnRvcmEyMDI2',
+  // Wallet & points system
+  points: 0,
+  wallet: true,
 };
 
 export const PUBLIC_MEMBER_ROLE_IDS = ['student', 'college', 'family', 'organiser', 'vendor', 'company'];

@@ -44,7 +44,7 @@ export default function HomePage() {
 
   const [showWelcome, setShowWelcome] = useState(true);
   useEffect(() => {
-    const timer = setTimeout(() => setShowWelcome(false), 2400);
+    const timer = setTimeout(() => setShowWelcome(false), 3000);
     return () => clearTimeout(timer);
   }, []);
 

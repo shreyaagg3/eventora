@@ -309,6 +309,7 @@ export function EventoraProvider({ children }) {
       phoneNumber: isOrganiser ? cleanPhone : '',
       verified: isOrganiser ? 'pending' : true,
       passwordHash: encodeDemoPassword(password),
+      points: 0,
       createdAt: new Date().toISOString().slice(0, 10),
     };
 
@@ -344,6 +345,14 @@ export function EventoraProvider({ children }) {
     }
     if (found.passwordHash !== hash) {
       return { ok: false, error: 'Incorrect password. Please try again.' };
+    }
+
+    // Award 2 points for signing in
+    if (found.authUserId && accounts.some((a) => a.id === found.authUserId)) {
+      setAccounts((prev) =>
+        prev.map((a) => a.id === found.authUserId ? { ...a, points: (a.points || 0) + calculatePointsForLogin() } : a)
+      );
+      playPointEarnedSound();
     }
 
     const { passwordHash: _removed, ...sessionUser } = found;
@@ -444,6 +453,13 @@ export function EventoraProvider({ children }) {
     setEvents((prev) =>
       prev.map((e) => (e.id === eventId ? { ...e, registeredCount: e.registeredCount + 1 } : e))
     );
+    // Award 5 points for registering in an event
+    if (authUser) {
+      setAccounts((prev) =>
+        prev.map((a) => a.id === authUser.id ? { ...a, points: (a.points || 0) + calculatePointsEarned(eventId) } : a)
+      );
+      playPointEarnedSound();
+    }
     pushNotification(`Registration confirmed: ${cleanName} (${cleanId}) for "${evt.title}"`);
     showToast(`Registered! Pass issued for ${cleanName} (${cleanId}).`);
     setSelectedEventId(null);
@@ -464,6 +480,68 @@ export function EventoraProvider({ children }) {
       prev.map((r) => (r.id === regId ? { ...r, checkedIn: !r.checkedIn } : r))
     );
     showToast('Attendance status updated');
+  };
+
+  // WALLET & POINTS SYSTEM
+  // Users earn points for registrations (5 pts), logins (2 pts), publishing events (15 pts), and can redeem points for discounts on paid programs
+
+  const calculatePointsEarned = (eventId) => {
+    // Award 5 points for each event registration
+    return 5;
+  };
+
+  const calculatePointsForLogin = () => {
+    // Award 2 points for signing in
+    return 2;
+  };
+
+  const calculatePointsForPublishing = () => {
+    // Award 15 points for publishing an event
+    return 15;
+  };
+
+  const redeemPointsForDiscount = (originalPrice) => {
+    // 1 point = ₹1 discount, max 50% of original price
+    const points = authUser?.points || 0;
+    const maxDiscount = Math.floor(originalPrice / 2);
+    const discount = Math.min(points, maxDiscount);
+    const finalPrice = originalPrice - discount;
+    return { discount, finalPrice, pointsRemaining: points - discount };
+  };
+
+  const getUserPoints = () => {
+    return authUser?.points || 0;
+  };
+
+  // Sound effects
+  const pointSound = new Audio();
+  pointSound.src = '/sounds/point-earned.mp3';
+
+  const walletOpenSound = new Audio();
+  walletOpenSound.src = '/sounds/wallet-open.mp3';
+
+  const discountSound = new Audio();
+  discountSound.src = '/sounds/discount-applied.mp3';
+
+  const playPointEarnedSound = () => {
+    if ('Notification' in window && Notification.permission === 'granted') {
+      pointSound.currentTime = 0;
+      pointSound.play().catch(() => {});
+    }
+  };
+
+  const playWalletOpenSound = () => {
+    if ('Notification' in window && Notification.permission === 'granted') {
+      walletOpenSound.currentTime = 0;
+      walletOpenSound.play().catch(() => {});
+    }
+  };
+
+  const playDiscountSound = () => {
+    if ('Notification' in window && Notification.permission === 'granted') {
+      discountSound.currentTime = 0;
+      discountSound.play().catch(() => {});
+    }
   };
 
   // Publish a new event (adds live to Explore Events!)
@@ -506,6 +584,13 @@ export function EventoraProvider({ children }) {
 
     setEvents((prev) => [newEvent, ...prev]);
     pushNotification(`New event published: "${newEvent.title}"`);
+    // Award 15 points for publishing an event
+    if (authUser) {
+      setAccounts((prev) =>
+        prev.map((a) => a.id === authUser.id ? { ...a, points: (a.points || 0) + calculatePointsForPublishing() } : a)
+      );
+      playPointEarnedSound();
+    }
     showToast('Event published live to Explore Events!');
     return newEvent;
   };
@@ -702,6 +787,15 @@ export function EventoraProvider({ children }) {
         toggleVerifyVendor,
         addCollaborator,
         resetDemoData,
+        // Wallet & points system
+        calculatePointsEarned,
+        calculatePointsForLogin,
+        calculatePointsForPublishing,
+        redeemPointsForDiscount,
+        getUserPoints,
+        playPointEarnedSound,
+        playWalletOpenSound,
+        playDiscountSound,
       }}
     >
       {children}

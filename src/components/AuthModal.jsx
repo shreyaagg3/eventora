@@ -33,6 +33,13 @@ export default function AuthModal() {
     signUp,
     loginAsOwner,
     navigate,
+    authUser,
+    getUserPoints,
+    calculatePointsForLogin,
+    calculatePointsForPublishing,
+    redeemPointsForDiscount,
+    playDiscountSound,
+    showToast,
   } = useEventora();
 
   const [tab, setTab] = useState(authModalInitialTab || 'login');
@@ -251,6 +258,27 @@ export default function AuthModal() {
                   placeholder="Enter your password"
                 />
               </div>
+              <div className="field">
+                <label style={{ fontSize: '0.85rem', color: 'var(--ink-muted)' }}>Or continue with</label>
+                <div style={{ display: 'flex', gap: 8, marginTop: 6 }}>
+                  <button className="btn btn-outline btn-social" title="Sign in with Google">
+                    <svg width={16} height={16} viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M22.54 2.72l-7.53 6.53a5.967 5.967 0 0 0 .7 3.77l7.86 1.7a1.378 1.378 0 0 0 1.75-1.05l-1.73-6.28a5.987 5.987 0 0 0-4.78-.15l-5.64 3.16c-.45 0-.66-.15-.78-.42l3.12-7.18c.26-1.36-1.01-2.58-2.52-3.33z"/>
+                      <path d="M12 5.37l-2.08-.65A4.982 4.982 0 0 0 7.5 5.27 4.982 4.982 0 0 0 2.87 10.74l4.42 3.08a4.976 4.976 0 0 0 1.06 3.88l1.51 2.32a4.977 4.977 0 0 0 3.13.97l4.84-1.58a4.977 4.977 0 0 0 3.07-1.55l-.95-4.87a4.976 4.976 0 0 0-1.13-3.51z" />
+                    </svg>
+                  </button>
+                  <button className="btn btn-outline btn-social" title="Sign in with Microsoft">
+                    <svg width={16} height={16} viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M18 11H6v10h12V11zM6 13H3V6h15v7H13zM6 6h3V3H6v3zM13 3h3v3h-3V3zM13 13h3v3h-3z"/>
+                    </svg>
+                  </button>
+                  <button className="btn btn-outline btn-social" title="Sign in with GitHub">
+                    <svg width={16} height={16} viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.295-1.552 3.3-1.23 3.3-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/>
+                    </svg>
+                  </button>
+                </div>
+              </div>
               <button type="submit" className="btn btn-primary btn-block mt-1">
                 Sign In
               </button>
@@ -449,11 +477,62 @@ export default function AuthModal() {
                   placeholder="Enter owner passcode"
                 />
               </div>
+              <div className="field">
+                <label>Owner Points Balance</label>
+                <input
+                  className="input"
+                  readOnly
+                  value={getUserPoints()}
+                  style={{ background: 'var(--bg-gold-soft)', borderColor: 'var(--gold-border)' }}
+                />
+                <small className="text-muted">Points for published events & registrations</small>
+              </div>
               <button type="submit" className="btn btn-primary btn-block">
                 <ShieldCheck size={15} /> Unlock Owner Console
               </button>
             </form>
           )}
+
+          {/* Wallet points display at bottom of modal */}
+          {authUser && (
+            <div className="wallet-display" style={{
+              marginTop: '16px',
+              padding: '12px',
+              background: 'linear-gradient(135deg, var(--bg-gold-soft), var(--bg-card))',
+              border: '1px solid var(--gold-border)',
+              borderRadius: '8px',
+              textAlign: 'center',
+            }}>
+              <div style={{ fontSize: '1.2rem', fontWeight: 600, color: 'var(--gold)' }}>
+                {getUserPoints()} Points
+              </div>
+              <div style={{ fontSize: '0.85rem', color: 'var(--ink-muted)', marginTop: '4px' }}>
+                Earned from: registrations, logins, event publishing
+              </div>
+              <div style={{ marginTop: '8px' }}>
+                <button
+                  onClick={() => {
+                    const discount = redeemPointsForDiscount(100); // example ₹100 price
+                    setTimeout(() => {
+                      playDiscountSound();
+                      showToast(`Redeemed ${discount.pointsRemaining >= 0 ? discount.discount : discount.points} points for ₹${discount.discount} discount!`);
+                    }, 100);
+                  }}
+                  className="btn btn-gold btn-sm"
+                  style={{
+                    background: 'var(--gold)',
+                    borderColor: 'var(--gold-border)',
+                    color: 'var(--ink)',
+                    fontWeight: 600,
+                    padding: '6px 12px',
+                  }}
+                >
+                  Redeem Points
+                </button>
+              </div>
+            </div>
+          )}
+
         </div>
       </div>
     </div>
