@@ -12,8 +12,6 @@ const NAV_ITEMS = [
   { id: 'connect', label: 'Connect', icon: Network },
   { id: 'pricing', label: 'Pricing', icon: Tag },
   { id: 'help', label: 'Help', icon: HelpCircle },
-  { id: 'about', label: 'About', icon: Info },
-  { id: 'contact', label: 'Contact', icon: Phone },
 ];
 
 export default function Navbar() {
