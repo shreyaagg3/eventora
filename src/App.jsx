@@ -2,6 +2,7 @@ import React from 'react';
 import { EventoraProvider, useEventora } from './context/EventoraContext';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
+import GlobalSearch from './components/GlobalSearch';
 import EventDetailModal from './components/EventDetailModal';
 import TicketModal from './components/TicketModal';
 import AuthModal from './components/AuthModal';
@@ -57,6 +58,9 @@ function AppShell() {
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'row' }}>
       <Navbar />
       <div className="app-main">
+        <div style={{ padding: '12px 24px', borderBottom: '1px solid var(--gold-border-soft, rgba(201,168,99,0.15))', background: 'var(--bg-card)', display: 'flex', justifyContent: 'flex-end' }}>
+          <GlobalSearch />
+        </div>
         <main style={{ flex: 1 }}>{renderPage()}</main>
         <Footer />
       </div>

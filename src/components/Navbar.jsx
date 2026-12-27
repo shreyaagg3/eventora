@@ -81,25 +81,6 @@ export default function Navbar() {
           </div>
         </div>
 
-        {/* Global search bar */}
-        <div style={{ padding: '0 12px 12px' }}>
-          <div className="field" style={{ position: 'relative' }}>
-            <input
-              type="text"
-              className="input"
-              placeholder="Search events, vendors, colleges..."
-              style={{ paddingLeft: 32, fontSize: '0.85rem' }}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' && e.target.value.trim()) {
-                  navigate('explore');
-                  setMobileOpen(false);
-                }
-              }}
-            />
-            <Search size={14} style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: 'var(--ink-soft)' }} />
-          </div>
-        </div>
-
         <nav className="sidebar-nav" aria-label="Primary navigation">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
