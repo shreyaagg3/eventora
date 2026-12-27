@@ -28,61 +28,30 @@ export default function HelpPage() {
       <section className="page-hero">
         <div className="container">
           <span className="eyebrow">Help &amp; Support</span>
-          <h1>Eventora Help &amp; About</h1>
+          <h1>Eventora Help</h1>
           <p>
-            Get assistance, learn about the platform, or contact us. Choose below what you need.
+            Get assistance or contact us directly.
           </p>
         </div>
       </section>
 
       <section className="section-tight">
         <div className="container" style={{ maxWidth: 800 }}>
-          <div className="grid-3 mb-6" style={{ gap: '1.5rem' }}>
-            {/* Contact Section */}
-            <div className="card">
-              <Mail size={22} color="#9a7b3b" className="mb-3" />
-              <h3>Contact Us</h3>
-              <p className="text-sm mb-3">
-                Have questions about Eventora or need assistance? Reach out to us directly via email or send a message below.
-              </p>
-              <a href="mailto:shreyaaggarwal2534@gmail.com" className="btn btn-gold btn-lg" style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-                <Mail size={18} /> shreyaaggarwal2534@gmail.com
-              </a>
-              <p className="text-xs text-muted mt-2">
-                You can also send us a message using the form below.
-              </p>
-            </div>
-
-            {/* About / Roadmap Section */}
-            <div className="card">
-              <Layers size={22} color="#9a7b3b" className="mb-2" />
-              <h3>About Eventora</h3>
-              <p className="text-sm mb-3">
-                Eventora is built with an India-first launch vision: start with one city and a few
-                founding partner colleges, vendors, and families — then grow into a national and global
-                event ecosystem.
-              </p>
-              <p className="text-sm mb-3">
-                Before launching publicly with real user data or online payments: verify college email
-                domains, never expose student phone numbers publicly, obtain clear consent, provide
-                account deletion controls, use an established payment gateway (e.g. Razorpay), and
-                involve a parent or trusted adult mentor for formal business registration, contracts,
-                and payment accounts.
-              </p>
-            </div>
-
-            {/* Roadmap Section */}
-            <div className="card">
-              <ShieldCheck size={22} color="#9a7b3b" className="mb-2" />
-              <h3>Development Roadmap</h3>
-              <p className="text-sm mb-3">
-                20-week target plan covering branding, college verification, vendor profiles,
-                business monetisation, and security audit.
-              </p>
-            </div>
+          <div className="card mb-6">
+            <Mail size={22} color="#9a7b3b" className="mb-3" />
+            <h3>Contact Us</h3>
+            <p className="text-sm mb-3">
+              Have questions about Eventora or need assistance? Reach out to us directly via email or send a message below.
+            </p>
+            <a href="mailto:shreyaaggarwal2534@gmail.com" className="btn btn-gold btn-lg" style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+              <Mail size={18} /> shreyaaggarwal2534@gmail.com
+            </a>
+            <p className="text-xs text-muted mt-2">
+              You can also send us a message using the form below.
+            </p>
           </div>
 
-          <div className="card mt-4">
+          <div className="card">
             <h3 className="mb-3">Send Us a Message</h3>
             {sent ? (
               <div className="callout" style={{ background: 'var(--emerald-soft)', color: 'var(--emerald)', border: '1px solid var(--emerald)' }}>
