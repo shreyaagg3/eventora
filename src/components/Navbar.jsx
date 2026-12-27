@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Menu, X, LayoutDashboard, LogIn, LogOut, Shield, Home, Search, GraduationCap, Building2, HeartHandshake, Store, Network, Tag, HelpCircle, Info, Phone, ChevronRight } from 'lucide-react';
+import { Menu, X, LayoutDashboard, LogIn, LogOut, Shield, Home, Search, GraduationCap, Building2, HeartHandshake, Store, Network, Tag, HelpCircle, ChevronRight } from 'lucide-react';
 import { useEventora } from '../context/EventoraContext';
 
 const NAV_ITEMS = [
@@ -78,6 +78,25 @@ export default function Navbar() {
           <div className="brand-text">
             <span className="brand-name">EVENTORA</span>
             <span className="brand-tagline">Every Moment, Planned</span>
+          </div>
+        </div>
+
+        {/* Global search bar */}
+        <div style={{ padding: '0 12px 12px' }}>
+          <div className="field" style={{ position: 'relative' }}>
+            <input
+              type="text"
+              className="input"
+              placeholder="Search events, vendors, colleges..."
+              style={{ paddingLeft: 32, fontSize: '0.85rem' }}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && e.target.value.trim()) {
+                  navigate('explore');
+                  setMobileOpen(false);
+                }
+              }}
+            />
+            <Search size={14} style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: 'var(--ink-soft)' }} />
           </div>
         </div>
 
